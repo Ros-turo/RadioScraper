@@ -4,15 +4,12 @@ import pytest
 from datetime import datetime, time, timezone
 
 from radioscraper.eibi.matching import match_station_name, match_language, is_on_air
-from radioscraper.eibi.model import StationData, EVERY_DAY
+from radioscraper.eibi.model import StationData
+from radioscraper.tests.conftest import  make_station
 
 MON_NOON = datetime(2026, 11, 16, 12, 0, tzinfo=timezone.utc)
 SUN_LATE = datetime(2026, 11, 15, 23, 59, 30, tzinfo=timezone.utc)
 
-
-def make_station(start: time, end: time, regularity: list[int] | Literal["irregular"] | Literal["Last7"] = EVERY_DAY) -> StationData:
-    return StationData(frequency=1000, start_time=start, end_time=end,
-                       regularity=regularity, station="BBC", language=["English"])
 
 @pytest.fixture
 def station_BBC() -> StationData:
@@ -57,21 +54,21 @@ def test_match_language_with_language_list_one_value(
 @pytest.mark.parametrize(
     "station, now, expected",
     [
-        (make_station(time(11, 00), time(15, 00)),MON_NOON,True),
-        (make_station(time(11, 00), time(12, 00)),MON_NOON,True),
-        (make_station(time(11, 00), time(15, 00), [1]),MON_NOON,False),
-        (make_station(time(23,59), time(15, 00),[6]),MON_NOON, True),
-        (make_station(time(23,59), time(11, 00),[6]),MON_NOON,False),
-        (make_station(time(00,00), time(23, 59),[0]),MON_NOON,True),
-        (make_station(time(23, 59), time(15, 0), [6]), SUN_LATE, True),
-        (make_station(time(23, 59), time(15, 0), [0]), MON_NOON, False),
-        (make_station(time(0, 0), time(23, 59,59), [6]), SUN_LATE, True),
-        (make_station(time(11,00), time(15,00), "irregular"),MON_NOON, True),
-        (make_station(time(11,00), time(11,30),"irregular"),MON_NOON, False),
-        (make_station(time(12,30), time(15,00), "irregular"),MON_NOON, False),
-        (make_station(time(23,59,59), time(23,59,58), "irregular"),MON_NOON, True),
-        (make_station(time(23,59), time(11,00), "irregular"),MON_NOON, False),
-        (make_station(time(23,59), time(11,30), "irregular"),SUN_LATE, True),
+        (make_station(start=time(11, 00),end= time(15, 00)),MON_NOON,True),
+        (make_station(start=time(11, 00),end= time(12, 00)),MON_NOON,True),
+        (make_station(start=time(11, 00),end= time(15, 00), regularity=[1]),MON_NOON,False),
+        (make_station(start=time(23,59), end=time(15, 00),regularity=[6]),MON_NOON, True),
+        (make_station(start=time(23,59), end=time(11, 00),regularity=[6]),MON_NOON,False),
+        (make_station(start=time(00,00), end=time(23, 59),regularity=[0]),MON_NOON,True),
+        (make_station(start=time(23, 59),end= time(15, 0),regularity=[6]), SUN_LATE, True),
+        (make_station(start=time(23, 59),end= time(15, 0),regularity=[0]), MON_NOON, False),
+        (make_station(start=time(0, 0), end=time(23, 59,59),regularity=[6]), SUN_LATE, True),
+        (make_station(start=time(11,00), end=time(15,00),regularity="irregular"),MON_NOON, True),
+        (make_station(start=time(11,00), end=time(11,30),regularity="irregular"),MON_NOON, False),
+        (make_station(start=time(12,30), end=time(15,00),regularity="irregular"),MON_NOON, False),
+        (make_station(start=time(23,59,59), end=time(23,59,58),regularity="irregular"),MON_NOON, True),
+        (make_station(start=time(23,59), end=time(11,00),regularity="irregular"),MON_NOON, False),
+        (make_station(start=time(23,59), end=time(11,30),regularity="irregular"),SUN_LATE, True),
     ],
     ids=["every_day_in_time", "every_day_in_end_time_bound", "not_monday_in_right_time",
          "sunday_with_bridging_in_right_time", "sunday_with_bridging_after_end_time", "all_monday",
