@@ -1,5 +1,3 @@
-from typing import Literal
-
 import pytest
 from datetime import datetime, time, timezone
 
@@ -40,15 +38,48 @@ def test_match_station_name(station_BBC: StationData, matching_name: str, expect
         ("france", False)
     ]
 )
-def test_match_language_with_language_list_one_value(
-        station_BBC: StationData,
+@pytest.mark.parametrize(
+    "station",
+    [
+        make_station(language=["English"]),
+        make_station(language=["Ukraine","English"]),
+    ],
+    ids=["one_value_list", "two_value_list"]
+)
+def test_match_language_with_language_list(
+        station: StationData,
         matching_language: str,
         expected_value: bool
 ) -> None:
-    asserting_value = match_language(station_BBC, matching_language)
+    asserting_value = match_language(station, matching_language)
     assert asserting_value == expected_value
 
-#TODO: empty list value, none value
+@pytest.mark.parametrize(
+    "matching_language, expected_value",
+    [
+        ("en", False),
+        ("En", False),
+        ("English", False),
+        ("english", False),
+        (" ", False),
+        ("france", False)
+    ]
+)
+@pytest.mark.parametrize(
+    "station",
+    [
+        make_station(language=None),
+        make_station(language=[]),
+    ],
+    ids=["None_value", "empty_list"]
+)
+def test_match_language_with_station_without_language(
+        matching_language:str,
+        expected_value: bool,
+        station: StationData
+) -> None:
+    asserting_value = match_language(station, matching_language)
+    assert asserting_value == expected_value
 
 #TODO: is_on_air -  reg_Last7
 @pytest.mark.parametrize(
