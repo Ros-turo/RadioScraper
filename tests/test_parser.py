@@ -14,7 +14,8 @@ class MockAPI(StationAPI):
         return ("kHz:75;Time(UTC):93;Days:59;ITU:49;Station:201;Lng:49;Target:62;Remarks:135;P:35;Start:60;Stop:60;\r\n"
                 "16.3;0000-2400;;IND;VTX1 Indian Navy;;SAs;v;1;;")
 
-    def write_data_to_csv(self, fn: str, data: bytes | str) -> None:
+    def write_station_data_to_csv(self, fn: str) -> None:
+        data = self.get_station_data()
         if isinstance(data, str):
             with open(fn, "w") as f:
                 writer = csv.writer(f, delimiter=";")
@@ -27,7 +28,7 @@ class MockAPI(StationAPI):
 def test_mock_data() -> Generator[None, None, None]:
     mock_api = MockAPI()
     data = mock_api.get_station_data()
-    mock_api.write_data_to_csv("test.csv", data)
+    mock_api.write_station_data_to_csv("test.csv")
     yield
     os.remove("test.csv")
 
@@ -72,6 +73,6 @@ def test_eibi_parser_get_regularity(
 
     assert regularity == expected_value
 
-## tests na get_language
+## TODO:tests na get_language
 
-## tests na LanguageParser
+## TODO:tests na LanguageParser
