@@ -4,6 +4,7 @@ from pathlib import Path
 import requests
 from abc import ABC, abstractmethod
 from radioscraper.settings import settings
+from radioscraper.path_worker import get_local_csv_files, get_sorted_season
 
 
 class StationAPI(ABC):
@@ -12,23 +13,36 @@ class StationAPI(ABC):
     def get_station_data(self) -> bytes | str: ...
 
     @abstractmethod
-    def write_station_data_to_csv(self, fn: str) -> None: ...
+    def write_station_data_to_csv(self, path: Path) -> None: ...
     
     
 class EibiAPI(StationAPI):
     
     def __init__(self) -> None:
-        self.station_url = settings.EIBI_URL
+        self.station_url = settings.EIBI_CSV_URL
         self.readme_url = settings.EIBI_README
 
-    def setup_station_file(self, path: str) -> None:
+    def check_last_downloaded_csv(self) -> None:
+        csv_files = get_local_csv_files(settings.path.LOCAL_DIR)
+        if not csv_files:
+            csv_path = settings.path.LOCAL_DIR / settings.SKED_POSTFIX
+            self.write_station_data_to_csv(csv_path)
+        elif len(csv_files) > 1:
+            sorted_season = get_sorted_season(csv_files)
+            newest_season = sorted_season[0]
+            for file in csv_files:
+                if not newest_season in file:
+                    os.remove(settings.path.LOCAL_DIR / file)
+            settings.SKED_POSTFIX = f"sked-{newest_season}.csv"
+
+    def setup_station_file(self, path: Path) -> None:
         if not os.path.exists(path):
             self.write_station_data_to_csv(path)
 
-    def write_station_data_to_csv(self, fn: str) -> None:
+    def write_station_data_to_csv(self, path: Path) -> None:
         raw_station_data = self.get_station_data()
         station_data = self.bytes_to_str(raw_station_data)
-        with open(fn, "w", encoding='latin-1') as f:
+        with open(path, "w", encoding='latin-1') as f:
             f.write(station_data)
 
     def get_station_data(self) -> bytes:
@@ -55,6 +69,6 @@ class EibiAPI(StationAPI):
     def bytes_to_str(data: bytes) -> str:
         return data.decode("latin-1")
 
-
 def station_stream_url(frequency: float) -> str:
     return f"{settings.STREAM_SITE_URL}?tune={frequency}am"
+

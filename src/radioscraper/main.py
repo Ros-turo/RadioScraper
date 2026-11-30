@@ -1,13 +1,11 @@
 import sys
 from pathlib import Path
-
 from PySide6.QtWidgets import QApplication
 
 from radioscraper.eibi.http_layer import EibiAPI
 from radioscraper.eibi.model import Broadcast
 from radioscraper.eibi.parser import EibiParser, LanguageCodesParser
 from radioscraper.settings import settings
-import os
 
 from radioscraper.ui.main_window import MainWindow
 
@@ -17,11 +15,13 @@ def main() -> None:
 def setup() -> None:
     setup_eibi()
     readme_parser(settings.path.EIBI_README_FILE)
-    setup_gui(get_broadcast(settings.CSV_FILE))
+    setup_gui(get_broadcast(settings.path.STARTED_CSV))
+
+
 
 def setup_eibi() -> None:
     eibiAPI = EibiAPI()
-    eibiAPI.setup_station_file(settings.CSV_FILE)
+    eibiAPI.setup_station_file(settings.path.STARTED_CSV)
     eibiAPI.setup_readme_file(settings.path.EIBI_README_FILE)
 
 def readme_parser(path: Path) -> None:
@@ -29,7 +29,7 @@ def readme_parser(path: Path) -> None:
     with open(path, encoding="utf-8") as readme_file:
         readme_parser.parse(readme_file)
 
-def get_broadcast(path: str) -> Broadcast:
+def get_broadcast(path: Path) -> Broadcast:
     parser = EibiParser(path)
     broadcast = parser.parse_file()
     return broadcast

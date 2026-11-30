@@ -1,19 +1,30 @@
 from pathlib import Path
 
+from platformdirs import user_data_path
+
+
 class DataPath():
 
     HERE = Path(__file__).resolve().parent
     LANGUAGE_CODES = HERE / "eibi" / "data" / "language_codes.json"
     EIBI_README_FILE = HERE / "eibi_readme.txt"
     GUI_THEME = HERE / "ui" / "theme.qss"
+    STARTED_CSV = HERE / "eibi" / "data" /"started.csv"
+
+    @property
+    def LOCAL_DIR(self) -> Path:
+        return user_data_path(appname=settings.APPNAME, ensure_exists=True)
+
 
 class Settings():
 
     STREAM_SITE_URL:str = 'http://websdr.ewi.utwente.nl:8901/' #'http://websdr.ewi.utwente.nl:8901/?tune=1234am'
     SHORT_WAVE_URL:str = 'https://www.short-wave.info/index.php'
-    EIBI_URL: str = 'http://www.eibispace.de/dx/sked-a26.csv'
+    EIBI_URL: str = 'http://www.eibispace.de/dx/'
+    SKED_POSTFIX: str = "sked-b26.csv"
+    EIBI_CSV_URL: str = EIBI_URL + SKED_POSTFIX
     EIBI_README: str = 'http://www.eibispace.de/dx/README.TXT'
-    CSV_FILE:str = "stations.csv"
+    APPNAME: str = 'RadioScraper'
 
     path = DataPath()
 

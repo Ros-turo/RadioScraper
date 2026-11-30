@@ -32,10 +32,10 @@ class Weekday(Enum):
 
 class Parser(ABC):
 
-    def __init__(self, fn: str):
+    def __init__(self, fn: Path):
         self.fn = self._is_file_exists(fn)
 
-    def _is_file_exists(self, fn: str) -> str:
+    def _is_file_exists(self, fn: Path) -> Path:
         if os.path.isfile(fn):
             return fn
         raise FileNotFoundError(fn)
