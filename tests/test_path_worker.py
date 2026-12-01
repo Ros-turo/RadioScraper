@@ -49,6 +49,9 @@ def test_get_local_csv_files_with_garbage_file(
     asserting_value = get_local_csv_files(tmp_path)
     assert "garbage_file" not in asserting_value
 
+#TODO: test get_local_csv_files raise FileNotFoundError
+
+
 def test_sorting_csv_files(csv_files_list: list[str]) -> None:
     sorted_csv_files_list = get_sorted_csv_files(csv_files_list)
     sorted_season = [get_season_from_filename(filename) for filename in sorted_csv_files_list]

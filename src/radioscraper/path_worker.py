@@ -7,7 +7,11 @@ CSV_SUFFIX = ".csv"
 
 def get_local_csv_files(path: Path) -> list[str]:
     local_dir_files = os.listdir(path)
-    return [file for file in local_dir_files if file.startswith(CSV_PREFIX) and file.endswith(CSV_SUFFIX)]
+    local_csv_files = [file for file in local_dir_files if file.startswith(CSV_PREFIX) and file.endswith(CSV_SUFFIX)]
+    if local_csv_files:
+        return local_csv_files
+    else:
+        raise FileNotFoundError(f"No CSV files found in {path}")
 
 
 def get_sorted_csv_files(csv_files: list[str]) -> list[str]:
