@@ -5,7 +5,6 @@ from typing import Generator, List
 
 import pytest
 import os
-from radioscraper.eibi.http_layer import StationAPI
 from radioscraper.eibi.parser import EibiParser
 from radioscraper.settings import settings
 
@@ -13,7 +12,7 @@ from radioscraper.settings import settings
 def path_test_csv(tmp_path: Path) -> Path:
     return tmp_path / "test.csv"
 
-class MockAPI(StationAPI):
+class MockAPI:
 
     def get_station_data(self) -> str:
         return ("kHz:75;Time(UTC):93;Days:59;ITU:49;Station:201;Lng:49;Target:62;Remarks:135;P:35;Start:60;Stop:60;\r\n"

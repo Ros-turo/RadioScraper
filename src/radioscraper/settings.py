@@ -10,10 +10,13 @@ class DataPath():
     EIBI_README_FILE = HERE / "eibi_readme.txt"
     GUI_THEME = HERE / "ui" / "theme.qss"
     STARTED_CSV = HERE / "eibi" / "data" /"started.csv"
+    ACTUAL_CSV: Path | None = None
 
     @property
     def LOCAL_DIR(self) -> Path:
         return user_data_path(appname=settings.APPNAME, ensure_exists=True)
+
+
 
 
 class Settings():
@@ -22,7 +25,7 @@ class Settings():
     SHORT_WAVE_URL:str = 'https://www.short-wave.info/index.php'
     EIBI_URL: str = 'http://www.eibispace.de/dx/'
     EIBI_ARCHIVE_URL: str = 'http://www.eibispace.de/archive/'
-    SKED_POSTFIX: str = "sked-b26.csv"
+    SKED_POSTFIX: str = "sked-b20.csv"
     EIBI_README_URL: str = 'http://www.eibispace.de/dx/README.TXT'
     APPNAME: str = 'RadioScraper'
 
