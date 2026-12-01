@@ -19,7 +19,7 @@ class MockAPI(StationAPI):
         return ("kHz:75;Time(UTC):93;Days:59;ITU:49;Station:201;Lng:49;Target:62;Remarks:135;P:35;Start:60;Stop:60;\r\n"
                 "16.3;0000-2400;;IND;VTX1 Indian Navy;;SAs;v;1;;")
 
-    def write_station_data_to_csv(self, path: Path) -> None:
+    def fetch_sked_file_and_write_to_csv_(self, path: Path) -> None:
         data = self.get_station_data()
         if isinstance(data, str):
             with open(path, "w") as f:
@@ -33,7 +33,7 @@ class MockAPI(StationAPI):
 def test_mock_data(path_test_csv: Path) -> Generator[None, None, None]:
     mock_api = MockAPI()
     data = mock_api.get_station_data()
-    mock_api.write_station_data_to_csv(path_test_csv)
+    mock_api.fetch_sked_file_and_write_to_csv_(path_test_csv)
     yield
     os.remove(path_test_csv)
 

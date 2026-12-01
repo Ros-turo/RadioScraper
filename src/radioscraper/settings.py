@@ -21,14 +21,22 @@ class Settings():
     STREAM_SITE_URL:str = 'http://websdr.ewi.utwente.nl:8901/' #'http://websdr.ewi.utwente.nl:8901/?tune=1234am'
     SHORT_WAVE_URL:str = 'https://www.short-wave.info/index.php'
     EIBI_URL: str = 'http://www.eibispace.de/dx/'
+    EIBI_ARCHIVE_URL: str = 'http://www.eibispace.de/archive/'
     SKED_POSTFIX: str = "sked-b26.csv"
-    EIBI_CSV_URL: str = EIBI_URL + SKED_POSTFIX
-    EIBI_README: str = 'http://www.eibispace.de/dx/README.TXT'
+    EIBI_README_URL: str = 'http://www.eibispace.de/dx/README.TXT'
     APPNAME: str = 'RadioScraper'
 
     path = DataPath()
 
     README_CODE_INDENT: int = 3
+
+    @property
+    def EIBI_CSV_URL(self) -> str:
+        return self.EIBI_URL + self.SKED_POSTFIX
+
+    @property
+    def EIBI_CSV_ARCHIVE_URL(self) -> str:
+        return self.EIBI_ARCHIVE_URL + self.SKED_POSTFIX
 
 
 

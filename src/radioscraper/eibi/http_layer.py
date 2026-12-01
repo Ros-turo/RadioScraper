@@ -3,6 +3,9 @@ from pathlib import Path
 
 import requests
 from abc import ABC, abstractmethod
+
+from requests import HTTPError
+
 from radioscraper.settings import settings
 
 
@@ -12,20 +15,32 @@ class StationAPI(ABC):
     def get_station_data(self) -> bytes | str: ...
 
     @abstractmethod
-    def write_station_data_to_csv(self, path: Path) -> None: ...
+    def fetch_sked_file_and_write_to_csv_(self, path: Path) -> None: ...
     
     
 class EibiAPI(StationAPI):
     
     def __init__(self) -> None:
         self.station_url = settings.EIBI_CSV_URL
-        self.readme_url = settings.EIBI_README
+        self.readme_url = settings.EIBI_README_URL
+
+    def attempt_download_new_season_file(self, next_postfix: str, parent: Path) -> bool:
+        postfix_backup = settings.SKED_POSTFIX
+        try:
+            settings.SKED_POSTFIX = next_postfix
+            EibiAPI().fetch_sked_file_and_write_to_csv_(parent / next_postfix)
+        except HTTPError:
+            settings.SKED_POSTFIX = postfix_backup
+            return False
+        else:
+            # TODO: overit ze soubor je parsovatelny a cely
+            return True
 
     def setup_station_file(self, path: Path) -> None:
         if not os.path.exists(path):
-            self.write_station_data_to_csv(path)
+            self.fetch_sked_file_and_write_to_csv_(path)
 
-    def write_station_data_to_csv(self, path: Path) -> None:
+    def fetch_sked_file_and_write_to_csv_(self, path: Path) -> None:
         raw_station_data = self.get_station_data()
         station_data = self.bytes_to_str(raw_station_data)
         with open(path, "w", encoding='latin-1') as f:

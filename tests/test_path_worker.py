@@ -2,8 +2,10 @@ import pytest
 from itertools import product
 from pathlib import Path
 
+from radioscraper.exceptions import ParsingError
 from radioscraper.path_worker import get_local_csv_files, remove_old_csv_files_and_return_newest_one, \
-    remove_old_csv_files_and_return_newest_one, get_sorted_csv_files, get_season_from_filename, get_filename_from_season
+    remove_old_csv_files_and_return_newest_one, get_sorted_csv_files, get_season_from_filename, \
+    get_filename_from_season, rotate_season, get_new_postfix
 
 
 @pytest.fixture
@@ -41,8 +43,10 @@ def test_get_local_csv_files(tmp_path: Path, csv_files_list: list[str]) -> None:
     assert len(asserting_value) == 0
 
 def test_get_local_csv_files_with_garbage_file(
+        csv_files_list: list[str],
         tmp_path: Path,
 ) -> None:
+    write_empty_files(csv_files_list, tmp_path)
     garbage_path = tmp_path / "garbage_file"
     garbage_path.touch()
 
@@ -80,3 +84,34 @@ def test_remove_old_csv_files_and_return_newest_one(
     assert len(tmp_dir) == 1
     assert newest_file == tmp_dir[0]
     assert returning_value == newest_file
+
+@pytest.mark.parametrize(
+    "season, expected_value",
+    [
+        ("a20", "b20"),
+        ("b20", "a21"),
+    ]
+)
+def test_rotate_season(season: str, expected_value: str) -> None:
+    asserting_value = rotate_season(season)
+    assert asserting_value == expected_value
+
+def test_rotate_season_parsing_error() -> None:
+    with pytest.raises(ParsingError):
+        rotate_season("1")
+
+@pytest.mark.parametrize(
+    "old_csv_files, expected_value",
+    [
+        ("sked-a20.csv", "sked-b20.csv"),
+        ("sked-b20.csv", "sked-a21.csv"),
+    ]
+)
+def test_get_new_postfix(old_csv_files: str, expected_value: str) -> None:
+    asserting_value = get_new_postfix(old_csv_files)
+
+    assert asserting_value == expected_value
+
+def test_get_new_postfix_reraise_parsing_error() -> None:
+    with pytest.raises(ParsingError):
+        get_new_postfix("sked-1.csv")
