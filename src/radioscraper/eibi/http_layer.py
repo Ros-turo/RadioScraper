@@ -3,7 +3,7 @@ from pathlib import Path
 
 import requests
 
-from requests import HTTPError
+from requests import HTTPError, ConnectionError
 
 from radioscraper.settings import settings
 
@@ -20,6 +20,8 @@ class EibiAPI:
             self.fetch_sked_file_and_write_to_csv_(parent / next_postfix)
         except HTTPError:
             return self.check_archive_url()
+        except ConnectionError:
+            return False
         else:
             # TODO: overit ze soubor je parsovatelny a cely
             return True
