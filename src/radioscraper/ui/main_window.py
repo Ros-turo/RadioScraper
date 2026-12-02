@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 from radioscraper.eibi.http_layer import station_stream_url
 from radioscraper.eibi.model import Broadcast
 from radioscraper.eibi.parser import language_json_to_dict
+from radioscraper.settings import settings
 from radioscraper.ui.filter_proxy import BroadcastFilterProxyModel
 from radioscraper.ui.table_model import BroadcastTableModel
 
@@ -32,7 +33,7 @@ def named(widget: W, name: str) -> W:
 
 
 def filling_language_combo_box(combo_box: QComboBox) -> None:
-    language_data = language_json_to_dict()
+    language_data = language_json_to_dict(settings.path.LANGUAGE_CODES)
     combo_box.addItem("Any language", userData=None)
     for language in language_data.values():
         combo_box.addItem(language, userData=language)

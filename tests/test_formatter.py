@@ -2,7 +2,7 @@ import pytest
 
 from radioscraper.eibi.formatter import format_language, format_regularity
 from radioscraper.eibi.model import StationData, EVERY_DAY
-from radioscraper.tests.conftest import make_station
+from tests.conftest import make_station
 
 
 @pytest.mark.parametrize(

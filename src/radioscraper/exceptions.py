@@ -5,3 +5,6 @@ class InvalidURL(Exception):
 
 class NotWeekdayPeriodError(Exception):
     pass
+
+class ParsingError(Exception):
+    pass

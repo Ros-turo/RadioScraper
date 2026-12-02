@@ -5,8 +5,8 @@ from datetime import time
 import os
 from abc import ABC, abstractmethod
 from enum import Enum
-from io import TextIOWrapper
-from typing import List, cast, Literal
+from pathlib import Path
+from typing import List, cast, Literal, TextIO
 
 from radioscraper.exceptions import NotWeekdayPeriodError
 from radioscraper.eibi.model import Broadcast, StationData, EVERY_DAY
@@ -32,10 +32,10 @@ class Weekday(Enum):
 
 class Parser(ABC):
 
-    def __init__(self, fn: str):
+    def __init__(self, fn: Path):
         self.fn = self._is_file_exists(fn)
 
-    def _is_file_exists(self, fn: str) -> str:
+    def _is_file_exists(self, fn: Path) -> Path:
         if os.path.isfile(fn):
             return fn
         raise FileNotFoundError(fn)
@@ -112,7 +112,7 @@ class EibiParser(Parser):
         if not lng:
             return None
 
-        language_codes = language_json_to_dict()
+        language_codes = language_json_to_dict(settings.path.LANGUAGE_CODES)
         language_array = lng.split(",")
         language_result = []
         for language_code in language_array:
@@ -120,9 +120,6 @@ class EibiParser(Parser):
             if language:
                 language_result.append(language)
         return language_result
-
-
-
 
     def get_regularity(self, days_row: str) -> List[int] |  Literal["irregular"] | Literal["Last7"]:
         #dayday - 4pismena 2dny
@@ -168,15 +165,13 @@ class EibiParser(Parser):
 
 class LanguageCodesParser:
 
-
-
-    def __call__(self, lines: Sequence[str] | TextIOWrapper) -> None:
+    def parse(self, lines: list[str] | TextIO) -> None:
         raw_data = self.raw_language_code_data(lines)
         clear_data = self.language_code_data_cleaner(raw_data)
         self.write_language_code_data_to_json(clear_data)
 
 
-    def raw_language_code_data(self, lines: Sequence[str] | TextIOWrapper) -> list[str]:
+    def raw_language_code_data(self, lines: list[str] | TextIO) -> list[str]:
         append_zone = False
         raw_language_data = []
         for line in lines:
@@ -200,12 +195,10 @@ class LanguageCodesParser:
         return clear_data
 
 
-    def write_language_code_data_to_json(self, data: dict[str, str]) -> str:
-        with open('language_codes.json', 'w', encoding='utf-8') as json_file:
+    def write_language_code_data_to_json(self, data: dict[str, str]) -> None:
+        with open(settings.path.LANGUAGE_CODES, 'w', encoding='utf-8') as json_file:
             json.dump(data, json_file, ensure_ascii=False, indent=2)
-        return 'language_codes.json'
 
-def language_json_to_dict() -> dict[str, str]:
-    with open('language_codes.json', 'r', encoding='utf-8') as json_file:
-        data = json.load(json_file)
-        return cast(dict[str, str], data)
+def language_json_to_dict(path: Path) -> dict[str, str]:
+    with open(path, 'r', encoding='utf-8') as json_file:
+        return cast(dict[str,str], json.load(json_file))
