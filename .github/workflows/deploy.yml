@@ -1,0 +1,27 @@
+name: deploy
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+      - name: Install uv
+        uses: astral-sh/setup-uv
+      - name: Cache dir
+        uses: actions/cache
+        with:
+          key: ${{ runner.os }}-uv-${{ hashFiles('uv.lock' }}
+          path: ~/.cache/uv
+      - name: Sync
+        run: uv sync
+      - name: Deploy
+        run: pyside6-deploy -c pysidedeploy.spec
+      - name: Extract .exe
+        uses: actions/upload-artifact@v7
+        with:
+          name: "radioscraper"
+          path: deploy/radioscraper
