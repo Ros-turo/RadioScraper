@@ -16,3 +16,8 @@ wheels/
 *.json
 eibi_readme.txt
 
+#deployment
+*.bin
+
+#tmp
+*.spec
