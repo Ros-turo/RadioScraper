@@ -1,10 +1,13 @@
 import sys
 from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import QTimer
 
+from radioscraper.eibi.http_layer import EibiAPI
 from radioscraper.eibi.model import Broadcast
 from radioscraper.eibi.parser import EibiParser
 from radioscraper.path_worker import get_local_csv_files, remove_old_csv_files_and_return_newest_one
 from radioscraper.settings import settings
+from radioscraper.ui.csv_loader import Loader, Worker
 
 from radioscraper.ui.main_window import MainWindow
 
@@ -13,7 +16,6 @@ def main() -> None:
 
 def setup() -> None:
     setup_csv_file()
-    #TODO: readme_parser -> setup_language_code
     setup_gui(get_broadcast())
 
 
@@ -24,7 +26,6 @@ def setup_csv_file() -> None:
         settings.path.ACTUAL_CSV = None
     else:
         settings.SKED_POSTFIX = remove_old_csv_files_and_return_newest_one(local_csv_files, settings.path.LOCAL_DIR)
-    # actualize_csv_files()
 
 
 def get_broadcast() -> Broadcast:
@@ -41,6 +42,9 @@ def setup_gui(broadcast: Broadcast) -> None:
     app.setStyleSheet(settings.path.GUI_THEME.read_text(encoding="utf-8"))
     window = MainWindow(broadcast)
     window.show()
+    csv_loader = Loader(EibiAPI())
+    worker = Worker(csv_loader)
+    QTimer.singleShot(0, worker.start)
     sys.exit(app.exec())
 
 

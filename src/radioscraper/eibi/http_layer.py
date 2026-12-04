@@ -11,8 +11,9 @@ from radioscraper.settings import settings
 
 class EibiAPI:
 
-    def actualize_csv_files(self) -> None:
-        old_postfix = settings.SKED_POSTFIX
+    def actualize_csv_files(self) -> bool:
+        original_postfix = settings.SKED_POSTFIX
+        old_postfix = original_postfix
         parent = settings.path.LOCAL_DIR
         while True:
             next_postfix = get_new_postfix(old_postfix)
@@ -22,6 +23,7 @@ class EibiAPI:
             else:
                 old_postfix = next_postfix
                 settings.path.ACTUAL_CSV = settings.path.LOCAL_DIR / old_postfix
+        return original_postfix == settings.SKED_POSTFIX
 
     def attempt_download_new_season_file(self, next_postfix: str, parent: Path) -> bool:
         try:
