@@ -19,4 +19,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: "radioscraper"
-          path: src/radioscraper/deployment
+          path: Radioscraper.exe
+          if-no-files-found: error
