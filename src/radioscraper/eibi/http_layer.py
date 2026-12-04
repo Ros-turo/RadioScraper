@@ -5,14 +5,23 @@ import requests
 
 from requests import HTTPError, ConnectionError
 
+from radioscraper.path_worker import get_new_postfix
 from radioscraper.settings import settings
 
 
 class EibiAPI:
-    
-    def __init__(self) -> None:
-        self.station_url = settings.EIBI_CSV_URL
-        self.readme_url = settings.EIBI_README_URL
+
+    def actualize_csv_files(self) -> None:
+        old_postfix = settings.SKED_POSTFIX
+        parent = settings.path.LOCAL_DIR
+        while True:
+            next_postfix = get_new_postfix(old_postfix)
+            if not self.attempt_download_new_season_file(next_postfix, parent):
+                settings.SKED_POSTFIX = old_postfix
+                break
+            else:
+                old_postfix = next_postfix
+                settings.path.ACTUAL_CSV = settings.path.LOCAL_DIR / old_postfix
 
     def attempt_download_new_season_file(self, next_postfix: str, parent: Path) -> bool:
         try:
@@ -26,6 +35,11 @@ class EibiAPI:
             # TODO: overit ze soubor je parsovatelny a cely
             return True
 
+    def fetch_sked_file_and_write_to_csv_(self,  path: Path) -> None:
+        station_data = fetch_url(settings.EIBI_CSV_URL)
+        with open(path, "w", encoding='latin-1') as f:
+            f.write(station_data)
+
     @staticmethod
     def check_archive_url() -> bool:
         try:
@@ -35,17 +49,12 @@ class EibiAPI:
         else:
             return True
 
-    def fetch_sked_file_and_write_to_csv_(self,  path: Path) -> None:
-        station_data = fetch_url(settings.EIBI_CSV_URL)
-        with open(path, "w", encoding='latin-1') as f:
-            f.write(station_data)
-
     def setup_readme_file(self, path: Path) -> None:
         if not os.path.exists(path):
             self.write_readme(path)
 
     def write_readme(self, path: Path) -> None:
-        data = fetch_url(self.readme_url)
+        data = fetch_url(settings.EIBI_README_URL)
         with open(path, "w", encoding="utf-8") as f:
             f.write(data)
         return None
@@ -61,4 +70,6 @@ def fetch_url(url: str) -> str:
 
 def station_stream_url(frequency: float) -> str:
     return f"{settings.STREAM_SITE_URL}?tune={frequency}am"
+
+
 
