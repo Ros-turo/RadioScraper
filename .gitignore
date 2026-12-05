@@ -12,8 +12,6 @@ wheels/
 .env
 
 #
-*.csv
-*.json
 eibi_readme.txt
 
 #deployment

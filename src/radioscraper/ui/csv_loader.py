@@ -1,5 +1,3 @@
-import time
-
 from PySide6.QtCore import QObject, QThread
 
 from radioscraper.eibi.http_layer import EibiAPI
