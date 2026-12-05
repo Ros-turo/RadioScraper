@@ -168,3 +168,9 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(f"{station.frequency:g} kHz · {station.station}")
         url = station_stream_url(station.frequency)
         QDesktopServices.openUrl(QUrl(url))
+
+    def start_download_csv(self) -> None:
+        self.statusBar().showMessage("Actualize CSV... |")
+
+    def finish_download_csv(self) -> None:
+        self.statusBar().showMessage("CSV is actualized")

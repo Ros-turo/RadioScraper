@@ -23,7 +23,7 @@ class EibiAPI:
             else:
                 old_postfix = next_postfix
                 settings.path.ACTUAL_CSV = settings.path.LOCAL_DIR / old_postfix
-        return original_postfix == settings.SKED_POSTFIX
+        return original_postfix != settings.SKED_POSTFIX
 
     def attempt_download_new_season_file(self, next_postfix: str, parent: Path) -> bool:
         try:

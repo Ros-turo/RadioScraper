@@ -29,23 +29,33 @@ def setup_csv_file() -> None:
 
 
 def get_broadcast() -> Broadcast:
+    parser = get_parser()
+    broadcast = parser.parse_file()
+    return broadcast
+
+def get_parser() -> EibiParser:
     if settings.path.ACTUAL_CSV is None:
         path = settings.path.STARTED_CSV
     else:
         path = settings.path.ACTUAL_CSV
-    parser = EibiParser(path)
-    broadcast = parser.parse_file()
-    return broadcast
+    return EibiParser(path)
 
 def setup_gui(broadcast: Broadcast) -> None:
     app = QApplication(sys.argv)
     app.setStyleSheet(settings.path.GUI_THEME.read_text(encoding="utf-8"))
     window = MainWindow(broadcast)
     window.show()
-    csv_loader = Loader(EibiAPI())
-    worker = Worker(csv_loader)
+    worker = worker_setup(window)
     QTimer.singleShot(0, worker.start)
     sys.exit(app.exec())
+
+def worker_setup(window: MainWindow) -> Worker:
+
+    csv_loader = Loader(EibiAPI())
+    worker = Worker(csv_loader)
+    worker.started.connect(window.start_download_csv)
+    worker.finished.connect(window.finish_download_csv)
+    return worker
 
 
 if __name__ == '__main__':
