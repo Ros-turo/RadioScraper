@@ -19,6 +19,7 @@ class BroadcastTableModel(QAbstractTableModel):
 
     def __init__(self, rows: Broadcast, parent: QObject | None = None) -> None:
         super().__init__(parent)
+        self.main_window = parent
         self.rows = rows
         self.setup_font()
 
@@ -62,3 +63,8 @@ class BroadcastTableModel(QAbstractTableModel):
         if role == Qt.ItemDataRole.FontRole and index.column() in (0, 2):
             return self.mono  # frekvence a čas monospace
         return None
+
+    def actualize_table(self, broadcast: Broadcast) -> None:
+        self.beginResetModel()
+        self.rows = broadcast
+        self.endResetModel()

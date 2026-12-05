@@ -26,19 +26,16 @@ def setup_csv_file() -> None:
         settings.path.ACTUAL_CSV = None
     else:
         settings.SKED_POSTFIX = remove_old_csv_files_and_return_newest_one(local_csv_files, settings.path.LOCAL_DIR)
+        settings.path.ACTUAL_CSV = settings.path.LOCAL_DIR / settings.SKED_POSTFIX
 
 
 def get_broadcast() -> Broadcast:
-    parser = get_parser()
-    broadcast = parser.parse_file()
-    return broadcast
-
-def get_parser() -> EibiParser:
     if settings.path.ACTUAL_CSV is None:
-        path = settings.path.STARTED_CSV
+        broadcast = Broadcast()
     else:
-        path = settings.path.ACTUAL_CSV
-    return EibiParser(path)
+        parser = EibiParser(settings.path.ACTUAL_CSV)
+        broadcast = parser.parse_file()
+    return broadcast
 
 def setup_gui(broadcast: Broadcast) -> None:
     app = QApplication(sys.argv)
@@ -52,6 +49,7 @@ def setup_gui(broadcast: Broadcast) -> None:
 def worker_setup(window: MainWindow) -> Worker:
 
     csv_loader = Loader(EibiAPI())
+    csv_loader.broadcast_downloaded.connect(window.on_download_csv)
     worker = Worker(csv_loader)
     worker.started.connect(window.start_download_csv)
     worker.finished.connect(window.finish_download_csv)

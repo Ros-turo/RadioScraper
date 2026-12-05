@@ -154,6 +154,9 @@ class MainWindow(QMainWindow):
         self.table.setWordWrap(False)
         self.table.doubleClicked.connect(self.open_stream)
 
+        self.setup_table_header()
+
+    def setup_table_header(self) -> None:
         header = self.table.horizontalHeader()
         header.setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         header.setResizeContentsPrecision(200)
@@ -170,7 +173,12 @@ class MainWindow(QMainWindow):
         QDesktopServices.openUrl(QUrl(url))
 
     def start_download_csv(self) -> None:
-        self.statusBar().showMessage("Actualize CSV... |")
+        self.statusBar().showMessage("Look up for new csv file")
+
+    def on_download_csv(self, broadcast: Broadcast) -> None:
+        self.statusBar().showMessage("Actualize broadcast")
+        self.model.actualize_table(broadcast)
+        self.setup_table_header()
 
     def finish_download_csv(self) -> None:
-        self.statusBar().showMessage("CSV is actualized")
+        self.statusBar().showMessage("Ready")

@@ -9,7 +9,7 @@ from radioscraper.eibi.parser import EibiParser
 
 class Loader(QObject):
 
-    broadcast_loaded = Signal(Broadcast)
+    broadcast_downloaded = Signal(Broadcast)
 
     def __init__(self, api: EibiAPI) -> None:
         super().__init__()
@@ -21,7 +21,7 @@ class Loader(QObject):
 
     def parse_actualize_csv_and_send_broadcast(self, parser: EibiParser) -> None:
         broadcast = parser.parse_file()
-        self.broadcast_loaded.emit(broadcast)
+        self.broadcast_downloaded.emit(broadcast)
 
 
 class Worker(QThread):
