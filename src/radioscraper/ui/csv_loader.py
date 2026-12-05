@@ -5,7 +5,6 @@ from PySide6.QtCore import QObject, QThread, Signal
 from radioscraper.eibi.http_layer import EibiAPI
 from radioscraper.eibi.model import Broadcast
 from radioscraper.eibi.parser import EibiParser
-from radioscraper.settings import settings
 
 
 class Loader(QObject):
@@ -16,7 +15,7 @@ class Loader(QObject):
         super().__init__()
         self.api = api
 
-    def load_csv(self) -> bool:
+    def load_csv(self) -> Path | None:
         return self.api.actualize_csv_files()
 
 
@@ -32,6 +31,6 @@ class Worker(QThread):
         self.loader = loader
 
     def run(self) -> None:
-        if self.loader.load_csv() and (path := settings.path.ACTUAL_CSV):
+        if (path := self.loader.load_csv()) is not None:
             parser = EibiParser(path)
             self.loader.parse_actualize_csv_and_send_broadcast(parser)
